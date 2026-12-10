@@ -1,6 +1,6 @@
 # Agents in this repo
 
-Reports live in `src/paper-*`, and reports 01 and 02 set the standard for new ones.
+Reports live in `app/research/*/page.tsx` (with shared components in `components/` and data in `lib/` and `data/`), and reports 01 and 02 set the standard for new ones.
 
 Before writing a report, a results summary, a README results section, a PR description or an update, read
 labkit's `AGENTS.md` (what is worth reporting, the evidence it needs, report style) and `WRITING.md` (style for all

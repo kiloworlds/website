@@ -2,6 +2,12 @@
 # repo and stay local. tools/paper02_data.py reads them; its outputs are committed.
 tools/data/
 
+node_modules/
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+
 __pycache__/
 *.pyc
 .vercel/
