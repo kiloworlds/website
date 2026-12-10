@@ -3,5 +3,13 @@
   "framework": null,
   "installCommand": "",
   "buildCommand": "python3 build.py",
-  "outputDirectory": "public"
+  "outputDirectory": "public",
+  "redirects": [
+    {
+      "source": "/:path*",
+      "has": [{ "type": "host", "value": "www.kiloworlds.com" }],
+      "destination": "https://kiloworlds.com/:path*",
+      "permanent": true
+    }
+  ]
 }

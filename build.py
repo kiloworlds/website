@@ -13,11 +13,11 @@ run files, never typed by hand.
 """
 import pathlib, re, sys
 
-LAB = 'Playform Research Lab'
-LAB_LINES = ('Playform', 'Research Lab')      # the two lines of the logo
-LAB_LINES_SHOUT = ('PLAYFORM', 'RESEARCH LAB')   # the two lines of the poster's headline
-EMAIL = 'hello@playformlab.com'
-ORIGIN = 'https://playformlab.com'            # no trailing slash
+LAB = 'Kiloworlds'
+LAB_LINES = ('Kilo', 'Worlds')      # the two lines of the logo
+LAB_LINES_SHOUT = ('KILO', 'WORLDS')   # the two lines of the poster's headline
+EMAIL = 'hello@kiloworlds.com'
+ORIGIN = 'https://kiloworlds.com'            # no trailing slash
 
 here = pathlib.Path(__file__).resolve().parent
 src, out = here / 'src', here / 'public'
