@@ -14,7 +14,8 @@
 <meta property="og:image" content="https://kiloworlds.com/assets/img/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0e0d0c">
-<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
 <link rel="preload" href="../../assets/fonts/anton.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../../assets/fonts/plex-mono-400.woff2" as="font" type="font/woff2" crossorigin>
 <!-- set before the first paint, so the poster starts in its entrance pose instead of flashing finished and then hiding -->
@@ -63,13 +64,6 @@
       <feComposite in="fox" in2="shape" operator="in" result="foxed"/>
       <feMerge><feMergeNode in="shape"/><feMergeNode in="foxed"/></feMerge>
     </filter>
-    <symbol id="mark" viewBox="0 0 92 66">
-      <g transform="skewX(-17) translate(20 0)">
-        <rect x="0" y="0" width="20" height="20"/><rect x="42" y="0" width="42" height="20"/>
-        <rect x="21" y="22" width="42" height="21"/>
-        <rect x="0" y="45" width="42" height="21"/><rect x="50" y="52" width="20" height="14"/>
-      </g>
-    </symbol>
     <symbol id="underline" viewBox="0 0 300 12" preserveAspectRatio="none">
       <path d="M2 7 C 60 4.5, 120 5, 180 3 S 272 1.5, 298 1 C 299 3, 298 5, 296 6.5 C 240 8, 150 8.5, 90 10 S 20 12, 3 11.5 C 1 10, 1 8.5, 2 7 Z"/>
     </symbol>
@@ -77,7 +71,7 @@
 </svg>
 <header class="bar">
   <div class="wrap mast">
-    <a class="logo" href="../../" aria-label="Kiloworlds, home"><svg class="logo-mark" viewBox="0 0 92 66" aria-hidden="true"><use href="#mark"/></svg><span class="logo-name">Kilo<br>Worlds</span></a>
+    <a class="logo" href="../../" aria-label="Kiloworlds, home"><span class="logo-mark" aria-hidden="true"></span><span class="logo-name">Kilo<br>Worlds</span></a>
     <nav aria-label="Main"><a class="navlink on" href="../../research/">Research<svg class="ul" aria-hidden="true"><use href="#underline"/></svg></a><a class="navlink" href="mailto:hello@kiloworlds.com">Contact<svg class="ul" aria-hidden="true"><use href="#underline"/></svg></a></nav>
   </div>
 </header>
@@ -238,7 +232,7 @@
 <footer class="foot">
   <div class="rip up t5" aria-hidden="true"></div>
   <div class="wrap foot-in">
-    <a class="logo" href="../../" aria-label="Kiloworlds, home"><svg class="logo-mark" viewBox="0 0 92 66" aria-hidden="true"><use href="#mark"/></svg><span class="logo-name">Kilo<br>Worlds</span></a>
+    <a class="logo" href="../../" aria-label="Kiloworlds, home"><span class="logo-mark" aria-hidden="true"></span><span class="logo-name">Kilo<br>Worlds</span></a>
     <p class="foot-line">Worlds for AI to learn in, and research on what agents learn there.</p>
     <nav class="foot-nav" aria-label="Footer"><a href="../../research/">Research</a><a href="mailto:hello@kiloworlds.com">hello@kiloworlds.com</a></nav>
     <p class="foot-c">© 2026 Kiloworlds</p>

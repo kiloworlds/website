@@ -42,7 +42,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--red-hot);outline-of
 /* ---------- logo, nav ---------- */
 .mast{display:flex;align-items:center;justify-content:space-between;gap:18px}
 .logo{display:inline-flex;align-items:center;gap:var(--lg,14px);color:inherit;text-decoration:none}
-.logo-mark{height:var(--lm,40px);width:auto;fill:currentColor;flex:none}
+.logo-mark{height:var(--lm,40px);aspect-ratio:1;flex:none;background:currentColor;-webkit-mask:url(../img/mark.webp) center/contain no-repeat;mask:url(../img/mark.webp) center/contain no-repeat}
 .logo-name{font:700 var(--ln,15px)/1.06 var(--ui);letter-spacing:.03em;text-transform:uppercase;border-left:2px solid currentColor;padding:.28em 0 .28em var(--lg,14px)}
 .mast nav{display:flex;gap:clamp(16px,3vw,36px);align-items:center}
 .navlink{position:relative;font:700 var(--nl,16px)/1 var(--ui);letter-spacing:.07em;text-decoration:none;color:inherit;padding:.5em 0 .7em}
