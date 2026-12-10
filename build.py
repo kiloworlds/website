@@ -72,7 +72,7 @@ def ledger():
 PAGES = [
     dict(src='home.html', path='', body='home',
          title=LAB,
-         desc='An independent research lab studying artificial intelligence, games and interactive worlds.'),
+         desc='Worlds for AI to learn in, and research on what agents learn there.'),
     dict(src='research.html', path='research/', body='sub', nav='research',
          title=f'Research · {LAB}',
          desc=f'Everything {LAB} has published, newest first: reports, experiments, demos, recordings, code and notes.'),
