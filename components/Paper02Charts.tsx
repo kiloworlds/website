@@ -106,7 +106,7 @@ export function AttemptsDumbbellChart() {
   const S = (v: number) => ((v - 70) / 20) * 100;
 
   return (
-    <div className="rows dumb" id="attempts">
+    <div className="rows dumb wide-v" id="attempts">
       {attempts.map((a, i) => {
         const left = S(a[0]);
         const right = S(a[1]);
@@ -143,118 +143,161 @@ export function AttemptsDumbbellChart() {
 export function ProgressChart() {
   const ref = useRef<HTMLDivElement>(null);
   const { width: W, height: H } = useContainerSize(ref);
+  const [activeIdx, setActiveIdx] = useState<number | null>(null);
 
   const P = PAPER02_DATA.progress;
+  const narrow = W < 480;
   const l = 40;
-  const r = W < 480 ? 78 : 104;
+  const r = narrow ? 88 : 110;
   const t = 26;
   const b = 30;
   const iw = W - l - r;
   const ih = H - t - b;
-  const narrow = W < 480;
   const X = (h: number) => l + (h / 42) * iw;
   const Y = (v: number) => t + ih - (v / 100) * ih;
   const all = P.map((m) => pct(m[2].reduce((a, c) => a + c, 0), 2500));
   const last = P.length - 1;
   const ra = pct(P[last][2][4], 500);
   const progressNames = ['Bull', 'Knight', 'Demon', 'Well-Rounded', 'Ranger'];
+  const xTicks = narrow ? [0, 12, 24, 42] : [0, 12, 24, 36, 42];
+  const activePoint = activeIdx !== null ? P[activeIdx] : null;
+  const activeTotal = activePoint ? activePoint[2].reduce((a, c) => a + c, 0) : 0;
 
   return (
-    <div
-      className="chart wall"
-      ref={ref}
-      role="img"
-      aria-label="Win rate of each saved agent on the same 2,500 runs, rising from near zero to 93% over 42 hours; the Ranger line ends at 82%"
-    >
-      {W > 0 && H > 0 && (
-        <svg viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
-          {[0, 25, 50, 75, 100].map((v) => (
-            <g key={v}>
-              <line x1={l} x2={W - r} y1={Y(v)} y2={Y(v)} stroke="var(--rule)" />
-              <text x={l - 6} y={Y(v) + 4} textAnchor="end" fill="var(--mute)" stroke="none">
-                {`${v}%`}
+    <>
+      <div
+        className="chart wall"
+        ref={ref}
+        role="img"
+        aria-label="Win rate of each saved agent on the same 2,500 runs, rising from near zero to 93% over 42 hours; the Ranger line ends at 82%"
+        onMouseLeave={() => setActiveIdx(null)}
+      >
+        {W > 0 && H > 0 && (
+          <svg viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
+            {[0, 25, 50, 75, 100].map((v) => (
+              <g key={v}>
+                <line
+                  x1={l}
+                  x2={W - r}
+                  y1={Y(v)}
+                  y2={Y(v)}
+                  stroke={v === 0 ? 'var(--ink)' : 'var(--rule)'}
+                  strokeOpacity={v === 0 ? 0.35 : 1}
+                />
+                <text x={l - 6} y={Y(v) + 4} textAnchor="end" fill="var(--mute)" stroke="none">
+                  {`${v}%`}
+                </text>
+              </g>
+            ))}
+            {xTicks.map((h) => (
+              <text
+                key={h}
+                x={X(h)}
+                y={H - 8}
+                textAnchor="middle"
+                fill="var(--mute)"
+                stroke="none"
+              >
+                {h === 0 ? '0 h' : `${h} h`}
               </text>
-            </g>
-          ))}
-          {[0, 12, 24, 36, 42].map((h) => (
-            <text
-              key={h}
-              x={X(h)}
-              y={H - 8}
-              textAnchor="middle"
-              fill="var(--mute)"
-              stroke="none"
-            >
-              {h === 0 ? '0 h' : `${h} h`}
-            </text>
-          ))}
-          {[0, 1, 2, 3].map((c) => (
+            ))}
+            {[0, 1, 2, 3].map((c) => (
+              <polyline
+                key={c}
+                points={P.map((m) => `${X(m[1])},${Y(pct(m[2][c], 500))}`).join(' ')}
+                fill="none"
+                stroke="var(--mute)"
+                strokeWidth={1.5}
+                strokeOpacity={0.55}
+                strokeLinejoin="round"
+              />
+            ))}
             <polyline
-              key={c}
-              points={P.map((m) => `${X(m[1])},${Y(pct(m[2][c], 500))}`).join(' ')}
+              points={P.map((m) => `${X(m[1])},${Y(pct(m[2][4], 500))}`).join(' ')}
               fill="none"
-              stroke="var(--mute)"
-              strokeWidth={1.5}
-              strokeOpacity={0.55}
+              stroke="var(--red)"
+              strokeWidth={2}
+              strokeOpacity={1}
               strokeLinejoin="round"
             />
-          ))}
-          <polyline
-            points={P.map((m) => `${X(m[1])},${Y(pct(m[2][4], 500))}`).join(' ')}
-            fill="none"
-            stroke="var(--red)"
-            strokeWidth={2}
-            strokeOpacity={1}
-            strokeLinejoin="round"
-          />
-          <polyline
-            points={all.map((v, i) => `${X(P[i][1])},${Y(v)}`).join(' ')}
-            fill="none"
-            stroke="var(--ink)"
-            strokeWidth={2.5}
-            strokeOpacity={1}
-            strokeLinejoin="round"
-          />
-          {P.map((m, i) => {
-            const total = m[2].reduce((a, c) => a + c, 0);
-            const tip = `${i + 1}. ${m[0]}, hour ${m[1]}: ${fmt(total)} of 2,500 won (${all[i].toFixed(1)}%). ${m[2]
-              .map((w, c) => `${progressNames[c]} ${w}`)
-              .join(', ')}`;
-            return (
-              <g key={i}>
-                <circle
-                  cx={X(m[1])}
-                  cy={Y(all[i])}
-                  r={4.5}
-                  fill="var(--ink)"
-                  stroke="var(--paper)"
-                  strokeWidth={2}
-                />
-                <circle cx={X(m[1])} cy={Y(all[i])} r={13} fill="transparent" stroke="none">
-                  <title>{tip}</title>
-                </circle>
-                {(!narrow || i % 2 === 0 || i === P.length - 1) && (
-                  <text
-                    x={X(m[1])}
-                    y={Y(all[i]) - 10}
-                    textAnchor="middle"
-                    fill="var(--ink)"
-                  >
-                    {i + 1}
-                  </text>
-                )}
-              </g>
-            );
-          })}
-          <text x={X(42) + 8} y={Y(all[last]) + 4} fill="var(--ink)">
-            {`ALL ${all[last].toFixed(0)}%`}
-          </text>
-          <text x={X(42) + 8} y={Y(ra) + 4} fill="var(--ink)">
-            {`RANGER ${ra.toFixed(0)}%`}
-          </text>
-        </svg>
-      )}
-    </div>
+            <polyline
+              points={all.map((v, i) => `${X(P[i][1])},${Y(v)}`).join(' ')}
+              fill="none"
+              stroke="var(--ink)"
+              strokeWidth={2.5}
+              strokeOpacity={1}
+              strokeLinejoin="round"
+            />
+            {P.map((m, i) => {
+              const total = m[2].reduce((a, c) => a + c, 0);
+              const hi = activeIdx === i;
+              const tip = `${i + 1}. ${m[0]}, hour ${m[1]}: ${fmt(total)} of 2,500 won (${all[i].toFixed(1)}%). ${m[2]
+                .map((w, c) => `${progressNames[c]} ${w}`)
+                .join(', ')}`;
+              return (
+                <g
+                  key={i}
+                  style={{ cursor: 'pointer' }}
+                  onMouseEnter={() => setActiveIdx(i)}
+                  onClick={() => setActiveIdx((cur) => (cur === i ? null : i))}
+                >
+                  {hi && (
+                    <line
+                      x1={X(m[1])}
+                      x2={X(m[1])}
+                      y1={t}
+                      y2={t + ih}
+                      stroke="var(--ink)"
+                      strokeOpacity={0.22}
+                      strokeDasharray="3 3"
+                    />
+                  )}
+                  <circle
+                    cx={X(m[1])}
+                    cy={Y(all[i])}
+                    r={hi ? 6 : 4.5}
+                    fill={hi ? 'var(--red)' : 'var(--ink)'}
+                    stroke="var(--paper)"
+                    strokeWidth={2}
+                  />
+                  <circle cx={X(m[1])} cy={Y(all[i])} r={15} fill="transparent" stroke="none">
+                    <title>{tip}</title>
+                  </circle>
+                  {(!narrow || i % 2 === 0 || i === P.length - 1 || hi) && (
+                    <text
+                      x={X(m[1])}
+                      y={Y(all[i]) - 10}
+                      textAnchor="middle"
+                      fill={hi ? 'var(--red-dk)' : 'var(--ink)'}
+                      fontWeight={hi ? 700 : 500}
+                    >
+                      {i + 1}
+                    </text>
+                  )}
+                </g>
+              );
+            })}
+            <text x={X(42) + 8} y={Y(all[last]) + 4} fill="var(--ink)" fontWeight={700}>
+              {`ALL ${all[last].toFixed(0)}%`}
+            </text>
+            <text x={X(42) + 8} y={Y(ra) + 4} fill="var(--red-dk)" fontWeight={700}>
+              {`RANGER ${ra.toFixed(0)}%`}
+            </text>
+          </svg>
+        )}
+      </div>
+      <div className={activePoint ? 'chart-tip on' : 'chart-tip'}>
+        {activePoint && activeIdx !== null ? (
+          <>
+            <b>{`${activeIdx + 1}. ${activePoint[0]}`}</b>
+            {` (hour ${activePoint[1]}): ${fmt(activeTotal)} / 2,500 won (${all[activeIdx].toFixed(1)}%) — `}
+            {activePoint[2].map((w, c) => `${progressNames[c]} ${w}`).join(', ')}
+          </>
+        ) : (
+          'Hover or tap any numbered milestone for per-character win counts.'
+        )}
+      </div>
+    </>
   );
 }
 
@@ -477,6 +520,7 @@ export function LanesCanvas() {
 export function DeathsByWaveChart() {
   const ref = useRef<HTMLDivElement>(null);
   const { width: W, height: H } = useContainerSize(ref);
+  const [activeWave, setActiveWave] = useState<number | null>(null);
 
   const l = 30;
   const r = 6;
@@ -505,99 +549,145 @@ export function DeathsByWaveChart() {
   const yTicks: number[] = [];
   for (let v = 0; v <= top; v += step) yTicks.push(v);
 
+  const selRng = activeWave ? rng[activeWave] || 0 : 0;
+  const selOther = activeWave ? other[activeWave] || 0 : 0;
+
   return (
-    <div
-      className="chart wall"
-      ref={ref}
-      role="img"
-      aria-label="Lost runs by wave: almost none before wave 11, then clusters on the elite and horde waves and at the boss; the Ranger accounts for about half"
-    >
-      {W > 0 && H > 0 && (
-        <svg viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
-          {[
-            [11, 12],
-            [14, 15],
-            [17, 18],
-          ].map(([a]) => (
+    <>
+      <div
+        className="chart wall"
+        ref={ref}
+        role="img"
+        aria-label="Lost runs by wave: almost none before wave 11, then clusters on the elite and horde waves and at the boss; the Ranger accounts for about half"
+        onMouseLeave={() => setActiveWave(null)}
+      >
+        {W > 0 && H > 0 && (
+          <svg viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
+            {[
+              [11, 12],
+              [14, 15],
+              [17, 18],
+            ].map(([a]) => (
+              <rect
+                key={a}
+                x={X(a) - band / 2}
+                y={t - 18}
+                width={band * 2}
+                height={ih + 18}
+                fill="var(--rule)"
+                fillOpacity={0.28}
+              />
+            ))}
             <rect
-              key={a}
-              x={X(a) - band / 2}
+              x={X(20) - band / 2}
               y={t - 18}
-              width={band * 2}
+              width={band}
               height={ih + 18}
               fill="var(--rule)"
               fillOpacity={0.28}
             />
-          ))}
-          <rect
-            x={X(20) - band / 2}
-            y={t - 18}
-            width={band}
-            height={ih + 18}
-            fill="var(--rule)"
-            fillOpacity={0.28}
-          />
-          {yTicks.map((v) => (
-            <g key={v}>
-              <line x1={l} x2={W - r} y1={Y(v)} y2={Y(v)} stroke="var(--rule)" />
-              <text x={l - 6} y={Y(v) + 4} textAnchor="end" fill="var(--mute)" stroke="none">
-                {v}
-              </text>
-            </g>
-          ))}
-          {!narrow && (
-            <text x={X(14.5)} y={t - 6} textAnchor="middle" fill="var(--ink)">
-              ELITE OR HORDE WAVES
-            </text>
-          )}
-          <text x={X(20)} y={t - 6} textAnchor="middle" fill="var(--ink)">
-            {narrow ? 'BOSS' : 'BOSSES'}
-          </text>
-          {Array.from({ length: 20 }, (_, i) => i + 1).map((w) => {
-            const a = other[w];
-            const rg = rng[w];
-            return (
-              <g key={w}>
-                {a > 0 && (
-                  <rect
-                    x={X(w) - bw / 2}
-                    y={Y(a)}
-                    width={bw}
-                    height={Y(0) - Y(a)}
-                    fill="var(--mute)"
-                    fillOpacity={0.6}
-                  >
-                    <title>{`Wave ${w}: ${a} lost by the other four`}</title>
-                  </rect>
-                )}
-                {rg > 0 && (
-                  <rect
-                    x={X(w) - bw / 2}
-                    y={Y(a + rg)}
-                    width={bw}
-                    height={Math.max(0, Y(a) - Y(a + rg) - (a ? 1.5 : 0))}
-                    fill="var(--red)"
-                  >
-                    <title>{`Wave ${w}: ${rg} lost by the Ranger`}</title>
-                  </rect>
-                )}
-                {(!narrow || w % 5 === 0 || w === 1 || w === 11) && (
-                  <text
-                    x={X(w)}
-                    y={H - 6}
-                    textAnchor="middle"
-                    fill="var(--mute)"
-                    stroke="none"
-                  >
-                    {w}
-                  </text>
-                )}
+            {yTicks.map((v) => (
+              <g key={v}>
+                <line
+                  x1={l}
+                  x2={W - r}
+                  y1={Y(v)}
+                  y2={Y(v)}
+                  stroke={v === 0 ? 'var(--ink)' : 'var(--rule)'}
+                  strokeOpacity={v === 0 ? 0.35 : 1}
+                />
+                <text x={l - 6} y={Y(v) + 4} textAnchor="end" fill="var(--mute)" stroke="none">
+                  {v}
+                </text>
               </g>
-            );
-          })}
-        </svg>
-      )}
-    </div>
+            ))}
+            <text x={X(14.5)} y={t - 6} textAnchor="middle" fill="var(--ink)">
+              {narrow ? 'ELITE / HORDE' : 'ELITE OR HORDE WAVES'}
+            </text>
+            <text x={X(20) + bw / 2} y={t - 6} textAnchor="end" fill="var(--ink)">
+              {narrow ? 'BOSS' : 'BOSSES'}
+            </text>
+            {Array.from({ length: 20 }, (_, i) => i + 1).map((w) => {
+              const a = other[w];
+              const rg = rng[w];
+              const hi = activeWave === w;
+              const showTick = !narrow || w === 1 || w === 5 || w === 11 || w === 15 || w === 20;
+              return (
+                <g
+                  key={w}
+                  style={{ cursor: 'pointer' }}
+                  onMouseEnter={() => setActiveWave(w)}
+                  onClick={() => setActiveWave((cur) => (cur === w ? null : w))}
+                >
+                  {hi && (
+                    <rect
+                      x={X(w) - band / 2}
+                      y={t}
+                      width={band}
+                      height={ih}
+                      fill="var(--ink)"
+                      fillOpacity={0.07}
+                    />
+                  )}
+                  <rect
+                    x={X(w) - band / 2}
+                    y={t}
+                    width={band}
+                    height={ih + b}
+                    fill="transparent"
+                  />
+                  {a > 0 && (
+                    <rect
+                      x={X(w) - bw / 2}
+                      y={Y(a)}
+                      width={bw}
+                      height={Y(0) - Y(a)}
+                      fill="var(--mute)"
+                      fillOpacity={hi ? 0.9 : 0.6}
+                    >
+                      <title>{`Wave ${w}: ${a} lost by the other four`}</title>
+                    </rect>
+                  )}
+                  {rg > 0 && (
+                    <rect
+                      x={X(w) - bw / 2}
+                      y={Y(a + rg)}
+                      width={bw}
+                      height={Math.max(0, Y(a) - Y(a + rg) - (a ? 1.5 : 0))}
+                      fill="var(--red)"
+                    >
+                      <title>{`Wave ${w}: ${rg} lost by the Ranger`}</title>
+                    </rect>
+                  )}
+                  {showTick && (
+                    <text
+                      x={X(w)}
+                      y={H - 6}
+                      textAnchor="middle"
+                      fill={hi ? 'var(--ink)' : 'var(--mute)'}
+                      fontWeight={hi ? 700 : 500}
+                      stroke="none"
+                    >
+                      {w}
+                    </text>
+                  )}
+                </g>
+              );
+            })}
+          </svg>
+        )}
+      </div>
+      <div className={activeWave ? 'chart-tip on' : 'chart-tip'}>
+        {activeWave ? (
+          <>
+            <b>{activeWave === 20 ? 'Wave 20 (bosses)' : `Wave ${activeWave}`}</b>
+            {`: ${selRng + selOther} lost (${selRng} Ranger, ${selOther} other four)`}
+          </>
+        ) : (
+          'Hover or tap any wave bar for exact counts.'
+        )}
+      </div>
+    </>
   );
 }
 

@@ -305,6 +305,7 @@ export function StrandsCanvas() {
 export function LossesByWaveChart() {
   const ref = useRef<HTMLDivElement>(null);
   const { width: W, height: H } = useContainerSize(ref);
+  const [activeWave, setActiveWave] = useState<number | null>(null);
 
   const l = 30;
   const r = 6;
@@ -320,75 +321,123 @@ export function LossesByWaveChart() {
   const X = (w: number) => l + (w - 1) * band + band / 2;
   const Y = (v: number) => t + ih - (v / max) * ih;
 
+  const selTotal = activeWave ? LOSSES_NOW[activeWave] || 0 : 0;
+  const selHermit = activeWave ? LOSSES_HERMIT[activeWave] || 0 : 0;
+  const selOther = selTotal - selHermit;
+
   return (
-    <div
-      className="chart wall"
-      ref={ref}
-      role="img"
-      aria-label="Lost runs by wave: most end in waves 3 to 7; 61 end at the boss"
-    >
-      {W > 0 && H > 0 && (
-        <svg viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
-          {grid.map((v) => (
-            <g key={v}>
-              <line x1={l} x2={W - r} y1={Y(v)} y2={Y(v)} stroke="var(--rule)" />
-              <text x={l - 6} y={Y(v) + 4} textAnchor="end" fill="var(--mute)" stroke="none">
-                {v}
-              </text>
-            </g>
-          ))}
-          {Array.from({ length: 20 }, (_, i) => i + 1).map((w) => {
-            const h = LOSSES_HERMIT[w] || 0;
-            const a = (LOSSES_NOW[w] || 0) - h;
-            const key = w === 7 || w === 20;
-            return (
-              <g key={w}>
-                {a > 0 && (
-                  <rect
-                    x={X(w) - bw / 2}
-                    y={Y(a)}
-                    width={bw}
-                    height={Y(0) - Y(a)}
-                    fill="var(--mute)"
-                    fillOpacity={0.6}
-                  >
-                    <title>{`Wave ${w}: ${a} lost by the other three`}</title>
-                  </rect>
-                )}
-                {h > 0 && (
-                  <rect
-                    x={X(w) - bw / 2}
-                    y={Y(a + h)}
-                    width={bw}
-                    height={Y(a) - Y(a + h)}
-                    fill="var(--end)"
-                  >
-                    <title>{`Wave ${w}: ${h} lost by the Hermit`}</title>
-                  </rect>
-                )}
-                {(!narrow || w % 5 === 0 || w === 1 || key) && (
-                  <text
-                    x={X(w)}
-                    y={H - 6}
-                    textAnchor="middle"
-                    fill={key ? 'var(--ink)' : 'var(--mute)'}
-                    stroke="none"
-                  >
-                    {w}
-                  </text>
-                )}
+    <>
+      <div
+        className="chart wall"
+        ref={ref}
+        role="img"
+        aria-label="Lost runs by wave: most end in waves 3 to 7; 61 end at the boss"
+        onMouseLeave={() => setActiveWave(null)}
+      >
+        {W > 0 && H > 0 && (
+          <svg viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
+            {grid.map((v) => (
+              <g key={v}>
+                <line
+                  x1={l}
+                  x2={W - r}
+                  y1={Y(v)}
+                  y2={Y(v)}
+                  stroke={v === 0 ? 'var(--ink)' : 'var(--rule)'}
+                  strokeOpacity={v === 0 ? 0.35 : 1}
+                />
+                <text x={l - 6} y={Y(v) + 4} textAnchor="end" fill="var(--mute)" stroke="none">
+                  {v}
+                </text>
               </g>
-            );
-          })}
-          <text x={X(5)} y={Y(60) - 10} textAnchor="middle" fill="var(--ink)">
-            {narrow ? '2–7: 271' : 'WAVES 2–7: 271'}
-          </text>
-          <text x={X(20) + bw / 2} y={Y(61) - 8} textAnchor="end" fill="var(--ink)">
-            BOSS: 61
-          </text>
-        </svg>
-      )}
-    </div>
+            ))}
+            {Array.from({ length: 20 }, (_, i) => i + 1).map((w) => {
+              const h = LOSSES_HERMIT[w] || 0;
+              const a = (LOSSES_NOW[w] || 0) - h;
+              const key = w === 7 || w === 20;
+              const hi = activeWave === w;
+              return (
+                <g
+                  key={w}
+                  style={{ cursor: 'pointer' }}
+                  onMouseEnter={() => setActiveWave(w)}
+                  onClick={() => setActiveWave((cur) => (cur === w ? null : w))}
+                >
+                  {hi && (
+                    <rect
+                      x={X(w) - band / 2}
+                      y={t}
+                      width={band}
+                      height={ih}
+                      fill="var(--ink)"
+                      fillOpacity={0.07}
+                    />
+                  )}
+                  <rect
+                    x={X(w) - band / 2}
+                    y={t}
+                    width={band}
+                    height={ih + b}
+                    fill="transparent"
+                  />
+                  {a > 0 && (
+                    <rect
+                      x={X(w) - bw / 2}
+                      y={Y(a)}
+                      width={bw}
+                      height={Y(0) - Y(a)}
+                      fill="var(--mute)"
+                      fillOpacity={hi ? 0.9 : 0.6}
+                    >
+                      <title>{`Wave ${w}: ${a} lost by the other three`}</title>
+                    </rect>
+                  )}
+                  {h > 0 && (
+                    <rect
+                      x={X(w) - bw / 2}
+                      y={Y(a + h)}
+                      width={bw}
+                      height={Y(a) - Y(a + h)}
+                      fill="var(--end)"
+                    >
+                      <title>{`Wave ${w}: ${h} lost by the Hermit`}</title>
+                    </rect>
+                  )}
+                  {(!narrow || w % 5 === 0 || w === 1 || key) && (
+                    <text
+                      x={X(w)}
+                      y={H - 6}
+                      textAnchor="middle"
+                      fill={hi || key ? 'var(--ink)' : 'var(--mute)'}
+                      fontWeight={hi ? 700 : 500}
+                      stroke="none"
+                    >
+                      {w}
+                    </text>
+                  )}
+                </g>
+              );
+            })}
+            <text x={X(5)} y={Y(60) - 10} textAnchor="middle" fill="var(--ink)">
+              {narrow ? '2–7: 271' : 'WAVES 2–7: 271'}
+            </text>
+            <text x={X(20) + bw / 2} y={Y(61) - 8} textAnchor="end" fill="var(--ink)">
+              BOSS: 61
+            </text>
+          </svg>
+        )}
+      </div>
+      <div className={activeWave ? 'chart-tip on' : 'chart-tip'}>
+        {activeWave ? (
+          <>
+            <b>{activeWave === 20 ? 'Wave 20 (boss)' : `Wave ${activeWave}`}</b>
+            {`: ${selTotal} lost (${selHermit} Hermit, ${selOther} other three)`}
+          </>
+        ) : (
+          'Hover or tap any wave bar for exact counts.'
+        )}
+      </div>
+    </>
   );
 }
 
@@ -466,6 +515,7 @@ export function EarlyLossBarsChart() {
 export function PatchComparisonChart() {
   const ref = useRef<HTMLDivElement>(null);
   const { width: W, height: H } = useContainerSize(ref);
+  const [activeWave, setActiveWave] = useState<number | null>(null);
 
   const l = 30;
   const r = 6;
@@ -481,75 +531,123 @@ export function PatchComparisonChart() {
   const X = (w: number) => l + (w - 1) * band + band / 2;
   const Y = (v: number) => t + ih - (v / max) * ih;
 
+  const selBefore = activeWave ? LOSSES_BEFORE[activeWave] || 0 : 0;
+  const selAfter = activeWave ? LOSSES_NOW[activeWave] || 0 : 0;
+  const selDelta = selAfter - selBefore;
+
   return (
-    <div
-      className="chart wall"
-      ref={ref}
-      role="img"
-      aria-label="Deaths by wave before and after the patch: wave 7 falls from 101 to 60; the boss goes from 52 to 61, within the noise"
-    >
-      {W > 0 && H > 0 && (
-        <svg viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
-          {grid.map((v) => (
-            <g key={v}>
-              <line x1={l} x2={W - r} y1={Y(v)} y2={Y(v)} stroke="var(--rule)" />
-              <text x={l - 6} y={Y(v) + 4} textAnchor="end" fill="var(--mute)" stroke="none">
-                {v}
-              </text>
-            </g>
-          ))}
-          {Array.from({ length: 20 }, (_, i) => i + 1).map((w) => {
-            const a = LOSSES_BEFORE[w] || 0;
-            const c = LOSSES_NOW[w] || 0;
-            const key = w === 7 || w === 20;
-            return (
-              <g key={w}>
-                {a > 0 && (
-                  <rect
-                    x={X(w) - bw - 0.5}
-                    y={Y(a)}
-                    width={bw}
-                    height={Y(0) - Y(a)}
-                    fill="var(--end)"
-                    fillOpacity={w === 7 ? 1 : 0.8}
-                  >
-                    <title>{`Wave ${w}, before: ${a}`}</title>
-                  </rect>
-                )}
-                {c > 0 && (
-                  <rect
-                    x={X(w) + 0.5}
-                    y={Y(c)}
-                    width={bw}
-                    height={Y(0) - Y(c)}
-                    fill="var(--done)"
-                    fillOpacity={w === 7 ? 1 : 0.8}
-                  >
-                    <title>{`Wave ${w}, after: ${c}`}</title>
-                  </rect>
-                )}
-                {(!narrow || w % 5 === 0 || w === 1 || key) && (
-                  <text
-                    x={X(w)}
-                    y={H - 6}
-                    textAnchor="middle"
-                    fill={key ? 'var(--ink)' : 'var(--mute)'}
-                    stroke="none"
-                  >
-                    {w}
-                  </text>
-                )}
+    <>
+      <div
+        className="chart wall"
+        ref={ref}
+        role="img"
+        aria-label="Deaths by wave before and after the patch: wave 7 falls from 101 to 60; the boss goes from 52 to 61, within the noise"
+        onMouseLeave={() => setActiveWave(null)}
+      >
+        {W > 0 && H > 0 && (
+          <svg viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
+            {grid.map((v) => (
+              <g key={v}>
+                <line
+                  x1={l}
+                  x2={W - r}
+                  y1={Y(v)}
+                  y2={Y(v)}
+                  stroke={v === 0 ? 'var(--ink)' : 'var(--rule)'}
+                  strokeOpacity={v === 0 ? 0.35 : 1}
+                />
+                <text x={l - 6} y={Y(v) + 4} textAnchor="end" fill="var(--mute)" stroke="none">
+                  {v}
+                </text>
               </g>
-            );
-          })}
-          <text x={X(7) + bw + 6} y={Y(101) + 12} fill="var(--ink)">
-            {narrow ? '101 → 60' : 'WAVE 7: 101 → 60'}
-          </text>
-          <text x={X(20) + bw} y={Y(61) - 8} textAnchor="end" fill="var(--ink)">
-            {narrow ? '52 → 61' : 'BOSS: 52 → 61'}
-          </text>
-        </svg>
-      )}
-    </div>
+            ))}
+            {Array.from({ length: 20 }, (_, i) => i + 1).map((w) => {
+              const a = LOSSES_BEFORE[w] || 0;
+              const c = LOSSES_NOW[w] || 0;
+              const key = w === 7 || w === 20;
+              const hi = activeWave === w;
+              return (
+                <g
+                  key={w}
+                  style={{ cursor: 'pointer' }}
+                  onMouseEnter={() => setActiveWave(w)}
+                  onClick={() => setActiveWave((cur) => (cur === w ? null : w))}
+                >
+                  {hi && (
+                    <rect
+                      x={X(w) - band / 2}
+                      y={t}
+                      width={band}
+                      height={ih}
+                      fill="var(--ink)"
+                      fillOpacity={0.07}
+                    />
+                  )}
+                  <rect
+                    x={X(w) - band / 2}
+                    y={t}
+                    width={band}
+                    height={ih + b}
+                    fill="transparent"
+                  />
+                  {a > 0 && (
+                    <rect
+                      x={X(w) - bw - 0.5}
+                      y={Y(a)}
+                      width={bw}
+                      height={Y(0) - Y(a)}
+                      fill="var(--end)"
+                      fillOpacity={hi || w === 7 ? 1 : 0.8}
+                    >
+                      <title>{`Wave ${w}, before: ${a}`}</title>
+                    </rect>
+                  )}
+                  {c > 0 && (
+                    <rect
+                      x={X(w) + 0.5}
+                      y={Y(c)}
+                      width={bw}
+                      height={Y(0) - Y(c)}
+                      fill="var(--done)"
+                      fillOpacity={hi || w === 7 ? 1 : 0.8}
+                    >
+                      <title>{`Wave ${w}, after: ${c}`}</title>
+                    </rect>
+                  )}
+                  {(!narrow || w % 5 === 0 || w === 1 || key) && (
+                    <text
+                      x={X(w)}
+                      y={H - 6}
+                      textAnchor="middle"
+                      fill={hi || key ? 'var(--ink)' : 'var(--mute)'}
+                      fontWeight={hi ? 700 : 500}
+                      stroke="none"
+                    >
+                      {w}
+                    </text>
+                  )}
+                </g>
+              );
+            })}
+            <text x={X(7) + bw + 6} y={Y(101) + 12} fill="var(--ink)">
+              {narrow ? '101 → 60' : 'WAVE 7: 101 → 60'}
+            </text>
+            <text x={X(20) + bw} y={Y(61) - 8} textAnchor="end" fill="var(--ink)">
+              {narrow ? '52 → 61' : 'BOSS: 52 → 61'}
+            </text>
+          </svg>
+        )}
+      </div>
+      <div className={activeWave ? 'chart-tip on' : 'chart-tip'}>
+        {activeWave ? (
+          <>
+            <b>{activeWave === 20 ? 'Wave 20 (boss)' : `Wave ${activeWave}`}</b>
+            {`: ${selBefore} before → ${selAfter} after (${selDelta > 0 ? `+${selDelta}` : selDelta})`}
+          </>
+        ) : (
+          'Hover or tap any wave pair for exact before/after counts.'
+        )}
+      </div>
+    </>
   );
 }

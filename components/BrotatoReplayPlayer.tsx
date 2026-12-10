@@ -32,10 +32,7 @@ const fmt = (n: number) => n.toLocaleString('en-US');
 
 function formatClock(tl: number): string {
   const s = Math.max(0, Math.round(tl / 10));
-  return `0:${String(s).padStart(2, '0')}`.replace(
-    /^0:(\d\d\d)/,
-    (_, x) => `${Math.floor(Number(x) / 60)}:${String(Number(x) % 60).padStart(2, '0')}`,
-  );
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 }
 
 function formatWeapon(raw: string): string {
@@ -309,6 +306,7 @@ export function BrotatoReplayPlayer() {
         aria-label="Replay of a recorded run: the agent in red, enemies in black, elites and bosses as large black discs, enemy projectiles as grey rings"
       >
         <canvas ref={canvasRef} />
+        {!clips && !failed && <span className="rp-loading">Loading replays…</span>}
       </div>
 
       <div className="rp-hud" aria-live="off">

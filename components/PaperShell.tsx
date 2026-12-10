@@ -86,7 +86,8 @@ export function PaperShell({
               ← Research
             </Link>
             <p className="kicker">
-              <b>{kickerBold}</b> {kickerRest}
+              <b>{kickerBold}</b>
+              <span className="kicker-meta">{kickerRest}</span>
             </p>
             <h1 className="p-title">{title}</h1>
             <p className="dek">{dek}</p>
@@ -117,6 +118,25 @@ export function PaperShell({
                 </a>
               ))}
             </nav>
+
+            <details className="toc-m">
+              <summary>Contents</summary>
+              <nav className="toc-m-list" aria-label="On this page">
+                {toc.map((item) => (
+                  <a
+                    key={item.id}
+                    className={activeId === item.id ? 'on' : undefined}
+                    href={`#${item.id}`}
+                    onClick={(e) => {
+                      const details = e.currentTarget.closest('details');
+                      if (details) details.open = false;
+                    }}
+                  >
+                    {item.label}
+                  </a>
+                ))}
+              </nav>
+            </details>
 
             <div className="body" ref={bodyRef}>
               {children}
