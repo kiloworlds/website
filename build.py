@@ -91,7 +91,7 @@ for p in PAGES:
     html = html.replace('{{BAR}}', read('bar.html'))
     html = re.sub(r'\{\{INCLUDE:([\w.-]+)\}\}', lambda m: read(m.group(1)).rstrip('\n'), html)   # generated fragments, e.g. paper 02's tables
     html = html.replace('{{NAV_RESEARCH}}', ' on' if p.get('nav') == 'research' else '')
-    html = html.replace('{{HERO_H1}}', shout(LAB_LINES_SHOUT, (.22, -.04)))
+    html = html.replace('{{HERO_H1}}', shout(LAB_LINES_SHOUT, (.1, -.04)))
     html = html.replace('{{RESEARCH_LEDGER}}', ledger())
     html = html.replace('{{LATEST_TITLE}}', latest['title']).replace('{{LATEST_WHEN}}', latest['when'])
     html = html.replace('{{LATEST_HREF}}', latest.get('href') or f"{{{{ROOT}}}}research/{latest['slug']}/")
