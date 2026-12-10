@@ -1,0 +1,25 @@
+<main id="main">
+<section class="hero" aria-labelledby="shout">
+  <div class="poster">
+    <div class="brushes" aria-hidden="true"><i class="brush b1"></i><i class="brush k4 b2"></i><i class="brush k2 b3"></i><i class="brush k3 b4"></i><i class="brush k3 b5"></i></div>
+    <div class="top">
+      <header class="mast">
+        <a class="logo" href="{{ROOT}}" aria-label="{{LAB}}, home"><svg class="logo-mark" viewBox="0 0 92 66" aria-hidden="true"><use href="#mark"/></svg><span class="logo-name">{{LAB_L1}}<br>{{LAB_L2}}</span></a>
+        <nav aria-label="Main"><a class="navlink" href="{{ROOT}}research/">Research<svg class="ul" aria-hidden="true"><use href="#underline"/></svg></a><a class="navlink" href="mailto:{{EMAIL}}">Contact<svg class="ul" aria-hidden="true"><use href="#underline"/></svg></a></nav>
+      </header>
+      {{HERO_H1}}
+      <svg class="ring" viewBox="0 0 1000 620" aria-hidden="true"><defs><mask id="ring-ink" maskUnits="userSpaceOnUse" x="0" y="0" width="1000" height="620"><image href="{{ROOT}}assets/img/ring.webp" width="1000" height="620"/></mask><mask id="ring-draw" maskUnits="userSpaceOnUse" x="-40" y="0" width="1080" height="620"><path pathLength="1" d="M926 268 C930 282 938 308 946 328 C968 382 958 468 892 484 C816 500 720 512 620 528 C560 540 470 548 450 492 C436 452 452 312 512 294 C587 272 800 252 922 254 C939 255 956 252 970 246"/></mask></defs><g mask="url(#ring-draw)"><rect width="1000" height="620" mask="url(#ring-ink)"/></g></svg>
+    </div>
+    <div class="stage">
+      <div class="art">
+        <img src="{{ROOT}}assets/img/hero-art-1122.webp" srcset="{{ROOT}}assets/img/hero-art-1122.webp 1122w, {{ROOT}}assets/img/hero-art-2244.webp 2244w" sizes="min(100vw, max(880px, min(140vh, 1760px)))" width="1122" height="874" alt="Ink drawing of a player with headphones looking up, beside a brain sketched on graph paper and a joystick" fetchpriority="high">
+      </div>
+      <div class="intro">
+        <p class="lede">Playform is an independent research lab studying artificial intelligence, games and interactive worlds. Our first studies train agents to play roguelites and report what their runs show, including what broke along the way.</p>
+        <p class="torn tag"><a href="{{ROOT}}research/"><span class="tag-h">Research<i aria-hidden="true"> →</i><svg class="ul" aria-hidden="true"><use href="#underline"/></svg></span><span class="tag-l">Latest, {{LATEST_WHEN}}:<br>{{LATEST_TITLE}}</span></a></p>
+      </div>
+      <p class="torn mail"><span><span class="say">For research collaborations, questions<br>or an interesting conversation:</span><a href="mailto:{{EMAIL}}">{{EMAIL}}<svg class="ul" aria-hidden="true"><use href="#underline"/></svg></a></span></p>
+    </div>
+  </div>
+</section>
+</main>

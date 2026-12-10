@@ -1,0 +1,9 @@
+# Raw run traces and the scripts that record them: they point at the internal lab
+# repo and stay local. tools/paper02_data.py reads them; its outputs are committed.
+tools/data/
+
+__pycache__/
+*.pyc
+.vercel/
+.DS_Store
+Thumbs.db
