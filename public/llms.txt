@@ -1,0 +1,26 @@
+# Kiloworlds
+
+> Kiloworlds is an AI lab building worlds for agents to learn in, and grading how agents perform in them.
+
+Kiloworlds aims to be the best lab in the world at building and grading
+game-playing agents. We turn real games into fast, faithful environments for
+AI agents to learn in, train agents across unseen runs, and test what holds up
+in the real game.
+
+Every published report shows the full picture: the win rates, the bugs we had
+to fix to get there, what the agents exposed about the game, and what has or
+has not been verified in the real game yet.
+
+## Site
+
+- [Home](https://kiloworlds.com/): Kiloworlds' mission and contact information.
+- [Research](https://kiloworlds.com/research): Published research reports, newest first.
+
+## Research reports
+
+- [Report 02: Learning to play Brotato on its hardest difficulty](https://kiloworlds.com/research/learning-to-play-brotato): Five character agents win 3,260 of 3,500 unseen Danger 5 runs (93.1%, 92.3 to 93.9) in a community open-source simulator, up from 6.5% on first controllers after fixing six environment and evaluation problems. Shows where runs are lost and why our Ranger trails the other four characters. Measured in simulation only and not checked in the real game. Brotato is by Blobfish; Kiloworlds has no relationship with Blobfish and did not build the original simulator.
+- [Report 01: Learning to play Unsupervised Magic](https://kiloworlds.com/research/learning-to-play-unsupervised-magic): Four character agents win 1,120 of 1,536 unseen runs (73%) in a game-faithful simulator of Kiloworlds' own 20-wave roguelite, and 77 of 128 test runs when replayed in the real game (against 94 in simulation), with the same character ranking. Shows a weak character (Hermit), a weak opening spell (Gravity Bolt), and what a December 5 difficulty patch changed (spell and patch findings are in simulation only and have not been checked in the real game).
+
+## Contact
+
+- [Email Kiloworlds](mailto:hello@kiloworlds.com): Partnerships, research collaborations, and inquiries.
