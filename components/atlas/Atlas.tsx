@@ -1,20 +1,22 @@
 'use client';
 import { useState, useMemo, useRef, useCallback, useEffect } from 'react';
 import { RefreshCw } from 'lucide-react';
-import { makeWorld, paint, redirect, type Point, type Trip } from './world';
+import { makeWorld, paint, redirect, PHONE_PILLARS, type Point, type Trip } from './world';
 
 import { Motion, Research, useDrawing, useMotion } from './motion';
 import { atmosphere } from './daylight';
 
-// Match the drawing and hit testing, including the steeper view on narrow screens.
+// Match the drawing and hit testing.
 // s is the world's scale, so a smaller maze fills the same frame with larger tiles.
 function camera(w: number, h: number, s: number) {
   if (s < 1) {
-    // Phones: fit the whole scene, from the dish top to the pillar bottoms, inside the canvas.
-    const top = 178 * s + 295,
-      bottom = 253 * s + 150;
-    const uy = Math.min((w / (1850 * s)) * 1.47, (h * 0.96) / (top + bottom));
-    return { ux: uy / 1.47, uy, cy: h / 2 + ((top - bottom) / 2) * uy };
+    // Phones: a nearly flat view, so towers don't hide the lanes, with sky left around the island.
+    // Fit the whole scene, from the dish top to the shortened pillar bottoms.
+    const stretch = 1.1,
+      top = 178 * s + 295,
+      bottom = 253 * s + 150 * PHONE_PILLARS;
+    const uy = Math.min((w / (2030 * s)) * stretch, (h * 0.9) / (top + bottom));
+    return { ux: uy / stretch, uy, cy: h / 2 + ((top - bottom) / 2) * uy };
   }
   const ux = Math.min(w / ((w <= 800 ? 1850 : 2040) * s), h / (735 * s));
   return { ux, uy: Math.min(h / (944 * s), ux * 1.47), cy: h * 0.526 };
@@ -82,7 +84,7 @@ export function Atlas() {
       <div className="land">
         <canvas
           role="img"
-          aria-label="Illustrative maze with six agents. Select a tile to move the flag."
+          aria-label={`Illustrative maze with ${world.trails.length} agents. Select a tile to move the flag.`}
           ref={ref}
           onClick={(e) => {
             const r = e.currentTarget.getBoundingClientRect();

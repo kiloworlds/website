@@ -11,6 +11,8 @@ export function makeWorld(seed: number, n = 39) {
   const center = (n - 1) / 2;
   // Every shape constant below was tuned for n = 39.
   const s = (n - 1) / 38;
+  // The phone maze has a third of the area, so it gets half the agents and towers.
+  const small = n < 39;
   const terrain = Array.from({ length: n }, (_, x) =>
     Array.from({ length: n }, (_, y): number => {
       const edge = Math.abs(x + y - 2 * center) + random() * 3;
@@ -45,7 +47,7 @@ export function makeWorld(seed: number, n = 39) {
   terrain.forEach((row, x) =>
     row.forEach((z, y) => {
       if (z === 0 && seen.has(x * n + y)) open.push([x, y]);
-      if (z > 0) row[y] = random() < 0.1 ? 1.35 + Math.floor(random() * 4) * 0.64 : 0.6;
+      if (z > 0) row[y] = random() < (small ? 0.05 : 0.1) ? 1.35 + Math.floor(random() * 4) * 0.64 : 0.6;
     }),
   );
   function route(a: Point, b: Point) {
@@ -73,7 +75,9 @@ export function makeWorld(seed: number, n = 39) {
     pick(open.slice(10, 50)),
     pick(open.slice(-50, -10)),
     pick(open),
-  ].map((a) => {
+  ]
+    .slice(0, small ? 3 : 6)
+    .map((a) => {
     const b = pick(far(a)),
       c = pick(far(b));
     return [...route(a, b).slice(1), ...route(b, c).slice(1), ...route(c, a).slice(1)];
@@ -87,12 +91,15 @@ export function makeWorld(seed: number, n = 39) {
     open,
     route,
     scale: s,
+    small,
     goal: nearest(at(25, 9)),
     beacons: [at(7, 17), at(29, 5)].map((p) => p.join()),
     falls: [at(12, 38), at(23, 35), at(38, 10), at(34, 25)].map((p) => p.join()),
   };
 }
 type WorldData = ReturnType<typeof makeWorld>;
+// Phones shorten the pillars under the island, so the maze keeps the height.
+export const PHONE_PILLARS = 0.6;
 const xw = 23,
   yh = 11;
 const speed = (i: number) => 2.5 + i * 0.26;
@@ -148,7 +155,8 @@ export function paint(
   const X = (x: number, y: number) => (x - y) * xw;
   const Y = (x: number, y: number) => (x + y - world.terrain.length + 1) * yh;
   const g = canvas.getContext('2d')!;
-  const { terrain, trails, scale: s } = world;
+  const { terrain, trails, scale: s, small } = world;
+  const pillars = small ? PHONE_PILLARS : 1;
   g.resetTransform();
   g.clearRect(0, 0, canvas.width, canvas.height);
   g.setTransform(ux, 0, 0, uy, cx, cy);
@@ -194,16 +202,16 @@ export function paint(
       const x = X(i, j),
         y = Y(i, j);
       const hash = Math.abs(i * 317 + j * 13 + i * j * 29) % 19;
-      const depth = 86 + hash * 2 + (hash === 12 || hash === 17 ? 48 : 0);
+      const depth = (86 + hash * 2 + (hash === 12 || hash === 17 ? 48 : 0)) * pillars;
       block(x, y + depth, 1, depth, '#cfdeff', light.pillar, light.shadow);
 
       for (let k = 0; k < 3; k++) {
-        const v = y + 48 + k * 8;
+        const v = y + (48 + k * 8) * pillars;
         line(x - 23, v - 11, x, v, k === 1 ? '#d4f4ff' : '#83c5ff', 4);
         line(x, v, x + 23, v - 11, k === 1 ? '#66a6f9' : '#467dff', 4);
       }
       if (hash % 6 === 0) {
-        block(x, y + depth - 8, 1, 6, '#92afff', '#98cdff', '#446dff');
+        block(x, y + depth - 8 * pillars, 1, 6 * pillars, '#92afff', '#98cdff', '#446dff');
       }
       poly(light.floor, x - 22.5, y, x, y - 10.7, x + 22.5, y, x, y + 10.7);
     }),
@@ -274,7 +282,7 @@ export function paint(
               w + 6.2,
             );
           }
-        } else if (hash === 1 || hash === 4 || hash === 12) {
+        } else if (hash === 1 || hash === 12 || (hash === 4 && !small)) {
           tree(x, y - h, 0.66 + hash * 0.023, hash === 1);
         } else if (hash === 8) {
           for (let k = 0; k < 5; k++)
