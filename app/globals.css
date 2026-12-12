@@ -1056,7 +1056,7 @@ article :is(p, li) a {
   background: var(--navy);
   color: white;
 }
-.home button[aria-label$='motion'] {
+.home button.icon {
   width: 42px;
   padding: 0;
   flex: none;
@@ -1267,25 +1267,27 @@ article :is(p, li) a {
   .mast h1 {
     font-size: 20.3vw;
   }
+  /* The home page fits one screen on phones: header, title, maze, controls. */
+  .home main.field {
+    height: calc(100svh - 65px);
+    min-height: 0;
+    padding: 16px 0 max(16px, env(safe-area-inset-bottom));
+  }
   .land {
     margin: 0 calc(-1 * var(--edge));
-    display: flex;
-    flex-direction: column;
-    min-height: min(110vw, 47svh);
+    min-height: 0;
   }
   .field-tools {
-    margin-top: 16px;
-    display: grid;
-    grid-template-columns: auto 1fr 1fr;
-    gap: 6px;
+    padding-top: 12px;
+    gap: 8px;
+  }
+  .field-tools button.icon {
+    width: 46px;
+    height: 46px;
   }
   .field-tools .go {
-    grid-column: 1/-1;
-    margin: 0;
-  }
-
-  .field-tools button {
-    height: 37px;
+    flex: 1;
+    min-width: 0;
   }
 }
 .land {

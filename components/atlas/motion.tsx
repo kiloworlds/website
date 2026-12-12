@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 
 export function Motion({ on, toggle }: { on: boolean; toggle: (value: boolean) => void }) {
   return (
-    <button aria-label={on ? 'Pause motion' : 'Play motion'} onClick={() => toggle(!on)}>
+    <button className="icon" aria-label={on ? 'Pause motion' : 'Play motion'} onClick={() => toggle(!on)}>
       {on ? <Pause size={16} fill="currentColor" /> : <Play size={16} fill="currentColor" />}
     </button>
   );

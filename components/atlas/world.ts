@@ -3,15 +3,18 @@ import { station } from './station';
 import { scenery } from './sky';
 
 export type Point = [number, number];
-export function makeWorld(seed: number) {
+// n is the side of the grid; it must be 3 mod 4 so the center, where digging starts, is an odd cell.
+// 39 is the full desktop maze; phones get a smaller one.
+export function makeWorld(seed: number, n = 39) {
   let state = seed * 97823 + 15;
   const random = () => (state = (state * 16807) % 2147483647) / 2147483647;
-  const n = 39;
   const center = (n - 1) / 2;
+  // Every shape constant below was tuned for n = 39.
+  const s = (n - 1) / 38;
   const terrain = Array.from({ length: n }, (_, x) =>
     Array.from({ length: n }, (_, y): number => {
       const edge = Math.abs(x + y - 2 * center) + random() * 3;
-      if (edge > 23 || Math.abs(x - y) + 0.54 * edge > 37) return -1;
+      if (edge > 23 * s || Math.abs(x - y) + 0.54 * edge > 37 * s) return -1;
       if (x % 2 && y % 2) return 0;
       return random() < 0.75 ? 1 : 0;
     }),
@@ -61,7 +64,7 @@ export function makeWorld(seed: number) {
     }
     return [a];
   }
-  const far = (a: Point) => open.filter((p) => Math.hypot(a[0] - p[0], a[1] - p[1]) > 14);
+  const far = (a: Point) => open.filter((p) => Math.hypot(a[0] - p[0], a[1] - p[1]) > 14 * s);
   const pick = (ps: Point[]) => ps[Math.floor(random() * ps.length)];
   const trails = [
     open[0],
@@ -75,7 +78,19 @@ export function makeWorld(seed: number) {
       c = pick(far(b));
     return [...route(a, b).slice(1), ...route(b, c).slice(1), ...route(c, a).slice(1)];
   });
-  return { terrain, trails, open, route };
+  const nearest = ([u, v]: Point) =>
+    open.reduce((p, q) => (Math.hypot(p[0] - u, p[1] - v) <= Math.hypot(q[0] - u, q[1] - v) ? p : q));
+  const at = (i: number, j: number): Point => [Math.round(i * s), Math.round(j * s)];
+  return {
+    terrain,
+    trails,
+    open,
+    route,
+    scale: s,
+    goal: nearest(at(25, 9)),
+    beacons: [at(7, 17), at(29, 5)].map((p) => p.join()),
+    falls: [at(12, 38), at(23, 35), at(38, 10), at(34, 25)].map((p) => p.join()),
+  };
 }
 type WorldData = ReturnType<typeof makeWorld>;
 const xw = 23,
@@ -133,7 +148,7 @@ export function paint(
   const X = (x: number, y: number) => (x - y) * xw;
   const Y = (x: number, y: number) => (x + y - world.terrain.length + 1) * yh;
   const g = canvas.getContext('2d')!;
-  const { terrain, trails } = world;
+  const { terrain, trails, scale: s } = world;
   g.resetTransform();
   g.clearRect(0, 0, canvas.width, canvas.height);
   g.setTransform(ux, 0, 0, uy, cx, cy);
@@ -164,14 +179,14 @@ export function paint(
   });
   const { cloud, tree, flock, waterfall, beacon, line } = scenery(g, time, poly, block, light);
   sky(g, time, light);
-  cloud(-748, -201, 1.32);
-  cloud(660, -172, 1.35);
-  cloud(918, 84, 1.1);
-  cloud(-730, 208, 1.42);
-  cloud(575, 259, 0.93);
-  flock(-476, -213, 1.21);
-  flock(359, -298, 0.85);
-  station(g, time, light);
+  cloud(-748 * s, -201 * s, 1.32);
+  cloud(660 * s, -172 * s, 1.35);
+  cloud(918 * s, 84 * s, 1.1);
+  cloud(-730 * s, 208 * s, 1.42);
+  cloud(575 * s, 259 * s, 0.93);
+  flock(-476 * s, -213 * s, 1.21);
+  flock(359 * s, -298 * s, 0.85);
+  station(g, time, light, s);
   // Render the underside and paved walkways first.
   terrain.forEach((row, i) =>
     row.forEach((z, j) => {
@@ -274,14 +289,9 @@ export function paint(
             );
         }
       }
-      if ((i === 7 && j === 17) || (i === 29 && j === 5))
+      if (world.beacons.includes(i + ',' + j))
         beacon(x, y - Math.max(z > 1 ? z * 29 : 18, 18), 1.08);
-      if (
-        (i === 12 && j === 38) ||
-        (i === 23 && j === 35) ||
-        (i === 38 && j === 10) ||
-        (i === 34 && j === 25)
-      ) {
+      if (world.falls.includes(i + ',' + j)) {
         const flip = i < j ? 1 : -1;
         const top = y - (z > 1 ? z * 29 : z > 0 ? 18 : 0);
         if (z >= 0) waterfall(x - 23 * flip, top, 0.92, flip);

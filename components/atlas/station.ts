@@ -3,9 +3,10 @@ export function station(
   g: CanvasRenderingContext2D,
   time: number,
   light: import('./daylight').Light,
+  scale = 1,
 ) {
   g.save();
-  g.translate(-65, -178);
+  g.translate(-65 * scale, -178 * scale);
   const { a, d } = g.getTransform();
   g.scale(Math.max(1, Math.min(d / a, 1.34)), 1);
   const navy = '#102b99',
