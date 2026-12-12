@@ -1,149 +1,88 @@
-'use client';
-
-import type { ReactNode } from 'react';
-import { useEffect, useRef, useState } from 'react';
-import Link from 'next/link';
-import { SiteHeader } from '@/components/SiteHeader';
-
+import { Children, cloneElement, isValidElement, type ReactNode } from 'react';
+import { indexFigures } from './atlas/figures';
+import { Sections } from './atlas/Sections';
+import { Island } from './atlas/island';
+import { REPORTS } from '@/lib/site';
 export interface TocItem {
   id: string;
   label: string;
 }
-
-export interface PaperMetaItem {
-  dt: string;
-  dd: string;
-}
-
 interface PaperShellProps {
-  kickerBold: string;
-  kickerRest: string;
+  num: string;
   title: ReactNode;
   dek: string;
-  meta: PaperMetaItem[];
-  coverClassName?: string;
+  meta: { dt: string; dd: string }[];
   cover: ReactNode;
   coverCaption: ReactNode;
   toc: TocItem[];
   children: ReactNode;
 }
 
+// Stacked tables retain the column labels on small screens, including before hydration.
+function labelTables(nodes: ReactNode, columns: ReactNode[] = []): ReactNode {
+  return Children.map(nodes, (node) => {
+    if (!isValidElement<{ children?: ReactNode; 'data-label'?: ReactNode }>(node)) return node;
+    const { children } = node.props;
+    if (typeof node.type !== 'string' || !children) return node;
+    if (node.type === 'table') return cloneElement(node, {}, labelTables(children, []));
+    if (node.type === 'th') columns.push(children);
+    if (node.type === 'tr')
+      return cloneElement(
+        node,
+        {},
+        Children.map(children, (cell, i) => {
+          if (isValidElement<{ 'data-label'?: ReactNode }>(cell) && cell.type === 'td')
+            return cloneElement(cell, { 'data-label': columns[i] });
+          return labelTables(cell, columns);
+        }),
+      );
+    return cloneElement(node, {}, labelTables(children, columns));
+  });
+}
+
 export function PaperShell({
-  kickerBold,
-  kickerRest,
+  num,
   title,
   dek,
   meta,
-  coverClassName = 'cover',
   cover,
   coverCaption,
   toc,
   children,
 }: PaperShellProps) {
-  const [activeId, setActiveId] = useState<string>(toc[0]?.id ?? '');
-  const bodyRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const body = bodyRef.current;
-    if (body) {
-      body.querySelectorAll<HTMLTableElement>('table.stack').forEach((table) => {
-        const headers = Array.from(table.querySelectorAll('thead th')).map((th) =>
-          (th.textContent ?? '').trim(),
-        );
-        table.querySelectorAll('tbody tr').forEach((tr) => {
-          Array.from(tr.children).forEach((td, i) => {
-            if (headers[i]) td.setAttribute('data-l', headers[i]);
-          });
-        });
-      });
-    }
-
-    const headings = toc
-      .map((item) => document.getElementById(item.id))
-      .filter((el): el is HTMLElement => Boolean(el));
-    if (headings.length === 0) return;
-
-    const mark = () => {
-      let cur = headings[0].id;
-      for (const h of headings) {
-        if (h.getBoundingClientRect().top < 140) cur = h.id;
-      }
-      setActiveId(cur);
-    };
-
-    mark();
-    window.addEventListener('scroll', mark, { passive: true });
-    return () => window.removeEventListener('scroll', mark);
-  }, [toc]);
-
+  const report = REPORTS.find((r) => r.num === num)!;
+  const { figures, body } = indexFigures(num, children);
   return (
-    <>
-      <SiteHeader active="research" />
-      <main id="main">
-        <article className="sheet paper-page">
-          <div className="wrap p-head">
-            <Link className="back" href="/research">
-              ← Research
-            </Link>
-            <p className="kicker">
-              <b>{kickerBold}</b>
-              <span className="kicker-meta">{kickerRest}</span>
-            </p>
-            <h1 className="p-title">{title}</h1>
-            <p className="dek">{dek}</p>
-            <dl className="meta">
-              {meta.map((item) => (
-                <div key={item.dt}>
-                  <dt>{item.dt}</dt>
-                  <dd>{item.dd}</dd>
-                </div>
-              ))}
-            </dl>
-            <figure className={coverClassName}>
-              <div className="taped">{cover}</div>
-              <figcaption>{coverCaption}</figcaption>
-            </figure>
-          </div>
-
-          <div className="wrap paper">
-            <nav className="toc" aria-label="On this page">
-              <b>Contents</b>
-              {toc.map((item) => (
-                <a
-                  key={item.id}
-                  className={activeId === item.id ? 'on' : undefined}
-                  href={`#${item.id}`}
-                >
-                  {item.label}
-                </a>
-              ))}
-            </nav>
-
-            <details className="toc-m">
-              <summary>Contents</summary>
-              <nav className="toc-m-list" aria-label="On this page">
-                {toc.map((item) => (
-                  <a
-                    key={item.id}
-                    className={activeId === item.id ? 'on' : undefined}
-                    href={`#${item.id}`}
-                    onClick={(e) => {
-                      const details = e.currentTarget.closest('details');
-                      if (details) details.open = false;
-                    }}
-                  >
-                    {item.label}
-                  </a>
-                ))}
-              </nav>
-            </details>
-
-            <div className="body" ref={bodyRef}>
-              {children}
-            </div>
-          </div>
-        </article>
-      </main>
-    </>
+    <main id="main" className="pf-paper">
+      <div className="pf-title">
+        <div>
+          <a href="/research">← Research</a> &nbsp; / &nbsp; Report {num} &nbsp; / &nbsp;{' '}
+          {report.when}
+        </div>
+        <h1>{title}</h1>
+        <Island edition={Number(num)} />
+      </div>
+      <div className="pf-brief">
+        <div>
+          <p>{dek}</p>
+          <dl>
+            {meta.map(({ dt, dd }) => (
+              <div key={dt}>
+                <dt>{dt}</dt>
+                <dd>{dd}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+        <figure>
+          {cover}
+          <figcaption>{coverCaption}</figcaption>
+        </figure>
+      </div>
+      <div className="pf-reading">
+        <Sections toc={toc} figures={figures} />
+        <article>{labelTables(body)}</article>
+      </div>
+    </main>
   );
 }

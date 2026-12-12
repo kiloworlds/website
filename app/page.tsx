@@ -1,9 +1,11 @@
-import { HeroPoster } from '@/components/HeroPoster';
+import { Atlas } from '@/components/atlas/Atlas';
+import { SiteHeader } from '@/components/SiteHeader';
 
 export default function HomePage() {
   return (
-    <main id="main">
-      <HeroPoster />
-    </main>
+    <div className="atlas home">
+      <SiteHeader home />
+      <Atlas />
+    </div>
   );
 }

@@ -25,15 +25,14 @@ export const metadata: Metadata = {
     description:
       "We trained an agent for each of five Brotato characters on Danger 5, the game's hardest difficulty. In an open-source simulation of the game, they win 3,260 of 3,500 runs that no part of training or selection saw.",
     url: `${SITE.origin}/research/learning-to-play-brotato/`,
-    images: [{ url: '/assets/img/og.jpg', width: 1200, height: 630 }],
+    images: [{ url: '/assets/img/atlas.jpg', width: 1200, height: 630 }],
   },
 };
 
 export default function Paper02Page() {
   return (
     <PaperShell
-      kickerBold="Report 02"
-      kickerRest={`December 2026 · ${SITE.lab}`}
+      num="02"
       title={
         <>
           Learning to play <em>Brotato</em> on its hardest difficulty
@@ -46,7 +45,6 @@ export default function Paper02Page() {
         { dt: 'Evaluation', dd: '3,500 unseen runs, in simulation only' },
         { dt: 'Result', dd: '3,260 runs won, 93%' },
       ]}
-      coverClassName="cover run"
       cover={<BrotatoCoverCanvas />}
       coverCaption={
         <>

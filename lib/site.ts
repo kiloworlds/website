@@ -1,5 +1,5 @@
 export const SITE = {
-  lab: 'Kiloworlds',
+  lab: 'KiloWorlds',
   email: 'hello@kiloworlds.com',
   origin: 'https://kiloworlds.com',
   tagline: 'Worlds for AI to learn in, and research on what agents learn there.',
@@ -13,6 +13,7 @@ export interface ReportEntry {
   when: string;
   title: string;
   desc: string;
+  finding: string;
 }
 
 export const REPORTS: ReportEntry[] = [
@@ -20,6 +21,8 @@ export const REPORTS: ReportEntry[] = [
     slug: 'learning-to-play-brotato',
     href: '/research/learning-to-play-brotato',
     num: '02',
+    finding:
+      'The agents won 3,260 of 3,500 unseen runs in simulation. We have yet to test them in the real game.',
     kind: 'Report',
     when: 'December 2026',
     title: 'Learning to play Brotato on its hardest difficulty',
@@ -29,6 +32,7 @@ export const REPORTS: ReportEntry[] = [
     slug: 'learning-to-play-unsupervised-magic',
     href: '/research/learning-to-play-unsupervised-magic',
     num: '01',
+    finding: 'On the same 128 runs, the agents won 94 in simulation and 77 in the real game.',
     kind: 'Report',
     when: 'December 2026',
     title: 'Learning to play Unsupervised Magic',

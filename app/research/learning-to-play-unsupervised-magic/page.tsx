@@ -23,15 +23,14 @@ export const metadata: Metadata = {
     description:
       'We trained an agent for each of the four characters in our own 20-wave roguelite. They win 73% of 1,536 unseen runs in simulation, and 77 of 128 replayed in the real game.',
     url: `${SITE.origin}/research/learning-to-play-unsupervised-magic/`,
-    images: [{ url: '/assets/img/og.jpg', width: 1200, height: 630 }],
+    images: [{ url: '/assets/img/atlas.jpg', width: 1200, height: 630 }],
   },
 };
 
 export default function Paper01Page() {
   return (
     <PaperShell
-      kickerBold="Report 01"
-      kickerRest={`December 2026 · ${SITE.lab}`}
+      num="01"
       title={
         <>
           Learning to play <em>Unsupervised Magic</em>
@@ -44,7 +43,6 @@ export default function Paper01Page() {
         { dt: 'Evaluation', dd: '1,536 runs unseen in training and selection, random starting spell' },
         { dt: 'Result', dd: '1,120 runs won, 73%' },
       ]}
-      coverClassName="cover"
       cover={
         <img
           src="/assets/img/plate.png"
